@@ -44,7 +44,9 @@ def randomScramble(list):
 
 # Shows the table
 def showTable(list):
+    print("/ 1 2 3 4 5 6 7")
     for x in range(0,5):
+        print(str(x+1) + " ", end="")
         for y in range (0,7):
             print(list[x][y]+" ", end="")
         print("")    
@@ -164,5 +166,86 @@ while True:
     # Random placement for PC
     randomScramble(boats2)
 
+    # Starts the game
+    # Starts always with the player, turn 1, 0 for PC
+    # Wins if one of the two gains 10 points
+    turn = 1
+    pts_player = 0
+    pts_pc = 0
 
+    while pts_player < 10 or pts_pc < 10:
+        clear()
+        if turn == 1:
+            # Player turn
+            # Shows a list of active boats with their coordinates
+            print("Your active boat(s):")
+            print("O = Active boat      X = Destroyed boat")
+            for x in range(0,5):
+                for y in range(0,7):
+                    if boats1[x][y] == "X" or boats1[x][y] == "O":
+                        print(f"| {boats1[x][y]} ({x+1},{y+1}) |")
+            
+            # Debug
+            # print("player boats")
+            # showTable(boats1)
+            # print("player shoots")
+            # showTable(shoots1)
+            # print("")
+            # print("pc boats")
+            # showTable(boats2)
+            # print("pc shoots")
+            # showTable(shoots2)
+
+            # Where the player selects where to shoot
+            while True:
+                player_row = ""
+                player_col = ""
+                print("Write the coordinates to shoot.")
+                # Row
+                while True:
+                    player_row = input("Row(1-5): ")                                            # Checks input for row
+                    if not set(str(player_row)).issubset({'1','2','3','4','5'}):
+                        print("Only enter numbers of 1 to 5, try again.")
+                    else: 
+                        if player_row == "":
+                            print("Don't leave the input empty. Try again.")
+                        else:
+                            if int(player_row) > 5:
+                                print("Only enter numbers in a range of 1 to 5, try again.")
+                            else: 
+                                player_row = int(player_row) - 1
+                                break
+                # Column
+                while True:
+                    player_col = input("Column(1-7): ")                                        # Checks input for column
+                    if not set(str(player_col)).issubset({'1','2','3','4','5','6','7'}):
+                        print("Only enter numbers of 1 to 7, try again.")
+                    else: 
+                        if player_col == "":
+                            print("Don't leave the input empty. Try again.")
+                        else:
+                            if int(player_col) > 7:
+                                print("Only enter numbers in a range of 1 to 5, try again.")
+                            else: 
+                                player_col = int(player_col) - 1
+                                break
+
+                # Checks if the space selected has beed fired before
+                if shoots1[player_row][player_col] == "1":
+                    print("That space has been fired, try another one.")
+                else:  break                                                                    # That space is free to be fired.
+
+            # Shoot the space
+            shoots1[player_row][player_col] = "1"
+            
+
+
+            # Checks if one of the PC boats have been hit.
+            if boats2[player_row][player_col] ==  "~":
+                print(f"Missed hit! To the water on ({player_row+1},{player_col+1})")           # Missed hit
+            else:
+                print(f"Hit! Boat on ({player_row+1},{player_col+1})")                          # Hit
+                boats2[player_row][player_col] =  "X"
+                pts_player = pts_player + 1
+            input()
 
