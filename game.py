@@ -172,9 +172,9 @@ while True:
     turn = 1
     pts_player = 0
     pts_pc = 0
+    attmpts = 0
 
-    while pts_player < 10 or pts_pc < 10:
-        clear()
+    while pts_player < 10 or pts_pc < 10 or attmpts < 40:
         if turn == 1:
             # Player turn
             # Shows a list of active boats with their coordinates
@@ -186,6 +186,7 @@ while True:
                         print(f"| {boats1[x][y]} ({x+1},{y+1}) |")
             
             # Debug
+            print(f"player {pts_player}, pc {pts_pc}, attmpts {attmpts}")
             # print("player boats")
             # showTable(boats1)
             # print("player shoots")
@@ -238,14 +239,62 @@ while True:
             # Shoot the space
             shoots1[player_row][player_col] = "1"
             
-
-
             # Checks if one of the PC boats have been hit.
             if boats2[player_row][player_col] ==  "~":
-                print(f"Missed hit! To the water on ({player_row+1},{player_col+1})")           # Missed hit
+                print(f"You missed! Hit to the water on ({player_row+1},{player_col+1})")           # Missed hit
             else:
-                print(f"Hit! Boat on ({player_row+1},{player_col+1})")                          # Hit
-                boats2[player_row][player_col] =  "X"
                 pts_player = pts_player + 1
-            input()
+                print(f"Hit! You destroyed a boat on ({player_row+1},{player_col+1}). Hits:({pts_player}/10)")                          # Hit
+                boats2[player_row][player_col] =  "X"
+                
+            
+            turn = 0                                                                            # Changes turn to PC
+            attmpts = attmpts + 1                                                               # Increase the total attempts
+            print("")
 
+        else:                                                       # PC turn
+
+            while True:                                             # Randomly selects a place to shoot and checks if has been
+                pc_row = random.randint(0,4)                        # fired before, if yes, tries again until finds a free space
+                pc_col = random.randint(0,6)
+                if shoots2[pc_row][pc_col] != "1":
+                    shoots2[pc_row][pc_col] = "1"
+                    break
+           
+            if boats1[pc_row][pc_col] ==  "~":
+                print(f"PC missed the shot! To the water on ({pc_row+1},{pc_col+1})")           # Missed hit
+            else:
+                pts_pc = pts_pc + 1
+                print(f"PC destroyed on one your boats on ({pc_row+1},{pc_col+1})! Hits:({pts_pc}/10)")                          # Hit
+                boats1[pc_row][pc_col] =  "X"
+                
+            
+            turn = 1
+            attmpts = attmpts + 1
+
+    # Results
+    print("Your boats:")
+    showTable(boats1)
+    print("")
+    print("PC boats:")
+    showTable(boats2)
+    print("")
+
+    # Winner
+    if pts_player == pts_pc:
+        print("Draw!")
+    else:
+        if pts_player > pts_pc:
+            print("You won!")
+        else: print("You lose!")
+    print("Want to play again? (Y/N)")
+    while True:
+        op = input(">")
+        match op:
+            case "N":
+                print("Bye!")
+                break
+            case "Y":
+                continue
+            case _:
+                print("Try again.")
