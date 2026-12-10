@@ -128,6 +128,7 @@ def selectPlacement(boats1):
 
 # Loop if the player wants to continue playing
 while True:
+    exit = 0
     print("Hello! Welcome to naval battle on Python!")
     print("Made by Roboto")
     print("First select some options:")
@@ -293,8 +294,10 @@ while True:
         match op:
             case "N":
                 print("Bye!")
+                exit = 1
                 break
             case "Y":
-                continue
+                break
             case _:
                 print("Try again.")
+    if exit == 1: break
