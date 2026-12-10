@@ -1,4 +1,4 @@
-# Naval battle made on Python (Originally made on RAPTOP Flowchart)
+# Naval battle made on Python (Originally made on RAPTOR Flowchart)
 import random, os
 
 # Boats lists
@@ -42,7 +42,7 @@ def randomScramble(list):
                 list[rowlist][collist] = "O"
                 break
 
-# Shows the table
+# Shows the table with coordinates
 def showTable(list):
     print("/ 1 2 3 4 5 6 7")
     for x in range(0,5):
@@ -175,7 +175,7 @@ while True:
     pts_pc = 0
     attmpts = 0
 
-    while pts_player < 10 or pts_pc < 10 or attmpts < 40:
+    while pts_player < 10 and pts_pc < 10 and attmpts < 40:
         if turn == 1:
             # Player turn
             # Shows a list of active boats with their coordinates
@@ -187,7 +187,7 @@ while True:
                         print(f"| {boats1[x][y]} ({x+1},{y+1}) |")
             
             # Debug
-            print(f"player {pts_player}, pc {pts_pc}, attmpts {attmpts}")
+            # print(f"player {pts_player}, pc {pts_pc}, attmpts {attmpts}")
             # print("player boats")
             # showTable(boats1)
             # print("player shoots")
@@ -247,37 +247,36 @@ while True:
                 pts_player = pts_player + 1
                 print(f"Hit! You destroyed a boat on ({player_row+1},{player_col+1}). Hits:({pts_player}/10)")                          # Hit
                 boats2[player_row][player_col] =  "X"
-                
             
             turn = 0                                                                            # Changes turn to PC
             attmpts = attmpts + 1                                                               # Increase the total attempts
             print("")
 
         else:                                                       # PC turn
-
             while True:                                             # Randomly selects a place to shoot and checks if has been
-                pc_row = random.randint(0,4)                        # fired before, if yes, tries again until finds a free space
+                pc_row = random.randint(0,4)                        # fired before, if yes, tries again and again until finds a free space
                 pc_col = random.randint(0,6)
                 if shoots2[pc_row][pc_col] != "1":
                     shoots2[pc_row][pc_col] = "1"
                     break
            
             if boats1[pc_row][pc_col] ==  "~":
-                print(f"PC missed the shot! To the water on ({pc_row+1},{pc_col+1})")           # Missed hit
+                print(f"PC missed the shot! To the water on ({pc_row+1},{pc_col+1})")                                            # Missed hit
             else:
                 pts_pc = pts_pc + 1
                 print(f"PC destroyed on one your boats on ({pc_row+1},{pc_col+1})! Hits:({pts_pc}/10)")                          # Hit
                 boats1[pc_row][pc_col] =  "X"
-                
             
-            turn = 1
+            
+            turn = 1                                                                            # Changes turn to player
             attmpts = attmpts + 1
 
     # Results
-    print("Your boats:")
+    clear()
+    print(f"Your boats ({10-pts_pc}/10 available):")
     showTable(boats1)
     print("")
-    print("PC boats:")
+    print(f"PC boats ({10-pts_player}/10 available):")
     showTable(boats2)
     print("")
 
@@ -287,16 +286,25 @@ while True:
     else:
         if pts_player > pts_pc:
             print("You won!")
-        else: print("You lose!")
+        else: print("You lose! PC won!")
     print("Want to play again? (Y/N)")
     while True:
-        op = input(">")
+        op = input(">").capitalize()
         match op:
             case "N":
                 print("Bye!")
                 exit = 1
                 break
             case "Y":
+                clearTable(boats1,"~")
+                clearTable(boats2,"~")
+                clearTable(shoots1,"0")
+                clearTable(shoots2,"0")
+                turn = 1
+                pts_player = 0
+                pts_pc = 0
+                attmpts = 0
+                clear()
                 break
             case _:
                 print("Try again.")
